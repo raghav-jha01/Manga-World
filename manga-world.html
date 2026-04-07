@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manga World</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Noto+Sans+JP:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d12;--bg2:#13131c;--bg3:#1a1a28;--bg4:#22223a;
+  --accent:#ff4757;--accent2:#ffa502;--accent3:#2ed573;--accent4:#1e90ff;
+  --text:#f0f0f8;--text2:#a0a0c0;--text3:#606080;
+  --border:#2a2a45;--card:#16162a;--card2:#1e1e35;
+  --font-title:'Bangers',cursive;--font-body:'Noto Sans JP',sans-serif;--font-mono:'Space Mono',monospace;
+  --rad:12px;--rad-sm:8px;--rad-lg:20px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;font-family:var(--font-body);border:none;outline:none}
+input,textarea{font-family:var(--font-body);outline:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(13,13,18,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.nav-logo{font-family:var(--font-title);font-size:2rem;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;cursor:pointer}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:6px 14px;border-radius:var(--rad-sm);font-size:0.85rem;background:transparent;color:var(--text2);transition:all 0.2s;border:1px solid transparent}
+.nav-tab:hover{background:var(--bg3);color:var(--text)}
+.nav-tab.active{background:var(--bg4);color:var(--text);border-color:var(--border)}
+.nav-search{flex:1;max-width:280px;position:relative}
+.nav-search input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-sm);padding:7px 14px 7px 34px;color:var(--text);font-size:0.85rem}
+.nav-search input::placeholder{color:var(--text3)}
+.nav-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px}
+.btn-primary{background:var(--accent);color:#fff;border-radius:var(--rad-sm);padding:7px 16px;font-size:0.85rem;font-weight:700;transition:all 0.2s}
+.btn-primary:hover{background:#ff6b78}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--bg4);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:210px 1fr 270px;gap:1.5rem;max-width:1360px;margin:0 auto;padding:1.5rem}
+@media(max-width:1100px){.layout{grid-template-columns:1fr 270px}.sidebar-left{display:none}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidebar-right{display:none}.sidebar-left{display:none}}
+
+/* SIDEBARS */
+.sidebar-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:1.2rem;margin-bottom:1rem}
+.sidebar-title{font-size:0.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:1rem;font-family:var(--font-mono)}
+.sidebar-menu{list-style:none}
+.sidebar-menu li{padding:8px 12px;border-radius:var(--rad-sm);cursor:pointer;display:flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--text2);transition:all 0.2s}
+.sidebar-menu li:hover,.sidebar-menu li.active{background:var(--bg4);color:var(--text)}
+.trending-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.trending-item:last-child{border-bottom:none}
+.trending-rank{font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);font-weight:700;min-width:18px}
+.trending-name{font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trending-meta{font-size:0.7rem;color:var(--text3)}
+.genre-tags{display:flex;flex-wrap:wrap;gap:5px}
+.genre-tag{padding:4px 11px;border-radius:20px;font-size:0.72rem;border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all 0.2s}
+.genre-tag:hover,.genre-tag.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ADD BANNER */
+.add-banner{background:linear-gradient(135deg,var(--bg4),var(--card2));border:1px solid var(--border);border-radius:var(--rad);padding:1rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px}
+.add-banner-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-sm);padding:10px 14px;color:var(--text3);font-size:0.88rem;cursor:pointer;user-select:none}
+.add-banner-input:hover{border-color:var(--accent);color:var(--text)}
+
+/* FEED CARD */
+.feed-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;margin-bottom:1.2rem;transition:border-color 0.2s,transform 0.2s}
+.feed-card:hover{border-color:rgba(255,71,87,0.4);transform:translateY(-1px)}
+.card-header{display:flex;align-items:center;gap:10px;padding:1rem 1.2rem 0}
+.card-body{display:flex;gap:1rem;padding:0.8rem 1.2rem 1rem;cursor:pointer}
+.card-cover{width:95px;height:138px;border-radius:var(--rad-sm);overflow:hidden;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0}
+.card-cover img{width:100%;height:100%;object-fit:cover}
+.card-info{flex:1;min-width:0}
+.card-genre{font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);font-family:var(--font-mono);margin-bottom:3px}
+.card-title{font-family:var(--font-title);font-size:1.45rem;letter-spacing:1px;margin-bottom:5px;line-height:1.1}
+.card-review{font-size:0.83rem;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-actions{display:flex;border-top:1px solid var(--border)}
+.card-action{flex:1;padding:10px;background:transparent;color:var(--text3);font-size:0.78rem;display:flex;align-items:center;justify-content:center;gap:5px;transition:all 0.2s;border-right:1px solid var(--border)}
+.card-action:last-child{border-right:none}
+.card-action:hover{background:var(--bg4);color:var(--text)}
+.card-action.liked{color:var(--accent)}
+.card-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:0.68rem;font-weight:700;margin-right:4px}
+
+/* STARS */
+.stars{display:flex;gap:2px;align-items:center}
+.star{font-size:13px;color:#404060;cursor:default}
+.star.on{color:#ffa502}
+.star.interactive{cursor:pointer;transition:color 0.1s}
+
+/* OVERLAY / MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad-lg);width:100%;max-width:680px;animation:slideUp 0.28s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.4rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);border-radius:var(--rad-lg) var(--rad-lg) 0 0;z-index:1}
+.modal-title{font-family:var(--font-title);font-size:1.5rem;letter-spacing:1px}
+.modal-close{background:var(--bg4);color:var(--text2);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all 0.2s}
+.modal-close:hover{background:var(--accent);color:#fff}
+.modal-body{padding:1.5rem;max-height:80vh;overflow-y:auto}
+
+/* FORMS */
+.form-group{margin-bottom:1rem}
+.form-label{font-size:0.72rem;color:var(--text3);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:0.8px;font-family:var(--font-mono)}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-sm);padding:10px 14px;color:var(--text);font-size:0.88rem}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+.suggestions{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-sm);margin-top:4px;overflow:hidden}
+.suggestion-item{padding:10px 14px;cursor:pointer;font-size:0.85rem;color:var(--text2);display:flex;align-items:center;gap:10px;transition:background 0.15s;border-bottom:1px solid var(--border)}
+.suggestion-item:last-child{border-bottom:none}
+.suggestion-item:hover{background:var(--bg4);color:var(--text)}
+.ai-label{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,rgba(255,71,87,0.15),rgba(255,165,2,0.15));border:1px solid rgba(255,71,87,0.25);border-radius:20px;padding:3px 10px;font-size:0.7rem;color:var(--accent2);margin-bottom:10px;font-family:var(--font-mono)}
+.review-textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad-sm);padding:10px;color:var(--text);font-size:0.88rem;resize:vertical;min-height:80px;margin-top:10px}
+.review-textarea:focus{border-color:var(--accent)}
+.btn-submit{background:var(--accent);color:#fff;padding:8px 20px;border-radius:var(--rad-sm);font-weight:700;font-size:0.85rem;transition:all 0.2s;margin-top:10px}
+.btn-submit:hover{background:#ff6b78}
+.btn-submit:disabled{opacity:0.4;cursor:not-allowed}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.2rem}
+.tab{padding:10px 18px;font-size:0.82rem;background:transparent;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;margin-bottom:-1px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+
+/* REVIEW */
+.review-form{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad);padding:1.2rem;margin-bottom:1.2rem}
+.review-item{padding:1rem;border-bottom:1px solid var(--border)}
+.review-item:last-child{border-bottom:none}
+
+/* COMMENTS */
+.comment-item{display:flex;gap:8px;margin-bottom:10px}
+.comment-bubble{background:var(--bg3);border-radius:0 var(--rad-sm) var(--rad-sm) var(--rad-sm);padding:8px 12px;flex:1}
+.comment-input-row{display:flex;gap:8px;margin-top:10px}
+.comment-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-sm);padding:8px 12px;color:var(--text);font-size:0.85rem}
+.comment-input:focus{border-color:var(--accent4)}
+.comment-send{background:var(--accent4);color:#fff;border-radius:var(--rad-sm);padding:8px 14px;font-size:0.82rem;font-weight:700}
+.comment-send:hover{background:#3aa0ff}
+
+/* FORUM */
+.forum-banner{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border);border-radius:var(--rad);padding:1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.forum-banner::before{content:'';position:absolute;top:-20px;right:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,71,87,0.07);border:1px solid rgba(255,71,87,0.1)}
+.forum-section-title{font-family:var(--font-title);font-size:1.2rem;letter-spacing:1px;margin-bottom:0.8rem;display:flex;align-items:center;gap:8px}
+.forum-thread{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:1rem 1.2rem;margin-bottom:8px;cursor:pointer;transition:all 0.2s}
+.forum-thread:hover{border-color:var(--accent);background:var(--card2)}
+.thread-title{font-size:0.92rem;font-weight:700;margin-bottom:4px}
+.thread-meta{font-size:0.72rem;color:var(--text3);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hot-badge{background:rgba(255,71,87,0.12);color:var(--accent);border:1px solid rgba(255,71,87,0.25);border-radius:20px;padding:2px 8px;font-size:0.62rem;font-family:var(--font-mono);text-transform:uppercase}
+.thread-post{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:1.2rem;margin-bottom:1rem}
+.thread-op-post{background:linear-gradient(135deg,var(--bg3),var(--bg4));border-color:var(--accent);border-width:2px}
+.op-tag{background:var(--accent);color:#fff;font-size:0.62rem;font-weight:700;padding:2px 6px;border-radius:4px;font-family:var(--font-mono);margin-left:auto}
+
+/* PROFILE */
+.profile-hero{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border);border-radius:var(--rad);padding:2rem 1.5rem;margin-bottom:1rem;text-align:center}
+.profile-avatar-big{width:72px;height:72px;border-radius:50%;background:rgba(255,71,87,0.15);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--accent);margin:0 auto 12px}
+.profile-stats{display:flex;justify-content:center;gap:28px;margin-top:14px}
+.profile-stat .num{font-family:var(--font-mono);font-size:1.1rem;font-weight:700;color:var(--text)}
+.profile-stat .lbl{font-size:0.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px}
+
+/* LOADING DOTS */
+.loading-dots{display:flex;gap:6px;justify-content:center;padding:1.2rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:blink 1.2s infinite}
+.dot:nth-child(2){animation-delay:0.2s}
+.dot:nth-child(3){animation-delay:0.4s}
+@keyframes blink{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg4);border:1px solid var(--border);border-radius:var(--rad);padding:12px 18px;font-size:0.85rem;color:var(--text);z-index:999;animation:toastIn 0.3s ease;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty .icon{font-size:2.5rem;margin-bottom:0.8rem}
+.empty p{font-size:0.88rem;line-height:1.6}
+
+/* DETAIL COVER */
+.detail-cover{width:140px;height:200px;border-radius:var(--rad);overflow:hidden;flex-shrink:0;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:3rem}
+.detail-cover img{width:100%;height:100%;object-fit:cover}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.section-title{font-family:var(--font-title);font-size:1.4rem;letter-spacing:1px}
+
+@media(max-width:600px){
+  .nav-tabs{display:none}
+  .nav-search{display:none}
+  .nav-logo{font-size:1.5rem}
+  .add-banner{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback} = React;
+
+// ── STATIC DATA ─────────────────────────────────────────────────────────────
+const MANGA_DB = [
+  {id:1,title:"Attack on Titan",author:"Hajime Isayama",genre:"Action / Dark Fantasy",emoji:"⚔️",cover:"https://cdn.myanimelist.net/images/manga/2/37846l.jpg",desc:"Humanity lives inside cities surrounded by enormous walls protecting them from Titans—gigantic humanoid beings who devour humans seemingly without reason.",tags:["Action","Dark Fantasy","Post-Apocalyptic"],status:"Completed",year:2009},
+  {id:2,title:"Demon Slayer",author:"Koyoharu Gotouge",genre:"Action / Supernatural",emoji:"🔥",cover:"https://cdn.myanimelist.net/images/manga/3/179023l.jpg",desc:"A boy who became a demon slayer after his family was slaughtered and his sister turned into a demon.",tags:["Action","Supernatural","Historical"],status:"Completed",year:2016},
+  {id:3,title:"One Piece",author:"Eiichiro Oda",genre:"Adventure / Fantasy",emoji:"🏴‍☠️",cover:"https://cdn.myanimelist.net/images/manga/2/253146l.jpg",desc:"The adventures of Monkey D. Luffy and his pirate crew in search of the world's ultimate treasure—the One Piece.",tags:["Adventure","Fantasy","Comedy"],status:"Ongoing",year:1997},
+  {id:4,title:"Jujutsu Kaisen",author:"Gege Akutami",genre:"Action / Supernatural",emoji:"👁️",cover:"https://cdn.myanimelist.net/images/manga/3/210341l.jpg",desc:"Yuji Itadori joins a secret organization of jujutsu sorcerers to eliminate a powerful curse named Ryomen Sukuna.",tags:["Action","Supernatural","School"],status:"Ongoing",year:2018},
+  {id:5,title:"Fullmetal Alchemist",author:"Hiromu Arakawa",genre:"Action / Adventure",emoji:"⚙️",cover:"https://cdn.myanimelist.net/images/manga/3/243675l.jpg",desc:"Two brothers who lost their bodies attempting to resurrect their mother use alchemy to search for the Philosopher's Stone.",tags:["Action","Adventure","Drama"],status:"Completed",year:2001},
+  {id:6,title:"Vinland Saga",author:"Makoto Yukimura",genre:"Historical / Action",emoji:"🪓",cover:"https://cdn.myanimelist.net/images/manga/2/188925l.jpg",desc:"A young Viking warrior seeks revenge for his father's death while questioning the nature of violence and war.",tags:["Historical","Action","Drama"],status:"Ongoing",year:2005},
+  {id:7,title:"Chainsaw Man",author:"Tatsuki Fujimoto",genre:"Action / Dark",emoji:"🪚",cover:"https://cdn.myanimelist.net/images/manga/3/216464l.jpg",desc:"Denji merges with his chainsaw devil to become Chainsaw Man—a devil hunter working for the government.",tags:["Action","Dark","Supernatural"],status:"Ongoing",year:2018},
+  {id:8,title:"Berserk",author:"Kentaro Miura",genre:"Dark Fantasy / Action",emoji:"🗡️",cover:"https://cdn.myanimelist.net/images/manga/1/157897l.jpg",desc:"A lone mercenary named Guts fights his way through a dark medieval world filled with demons and supernatural foes.",tags:["Dark Fantasy","Action","Drama"],status:"Ongoing",year:1989},
+];
+
+const COLORS=["#ff4757","#ff6b81","#ffa502","#2ed573","#1e90ff","#a29bfe","#fd79a8","#00cec9"];
+
+const FORUM_DATA = {
+  "Attack on Titan":[
+    {id:101,title:"The Rumbling — was Eren truly justified? [FULL SPOILERS]",replies:248,views:3400,hot:true,op:"TitanSlayer99",body:"After finishing the final arc I'm still torn. Eren's plan killed millions of people outside Paradis. Was there really no other way? His conversation with Armin in the paths dimension suggests he always knew the outcome but chose it anyway. The freedom theme throughout the series makes this so complex — he literally became the thing he hated most.",comments:[{user:"MikasaFan",text:"He had no other choice given the world's hatred of Paradis."},{user:"HistoriaSimp",text:"There was ALWAYS another way. He chose the path of least personal resistance."}]},
+    {id:102,title:"Historia's pregnancy timeline — does the math work?",replies:89,views:1200,hot:false,op:"AOTLore",body:"The timeline around Historia's pregnancy and the war arc has always bothered me. If you calculate the time skips precisely, the numbers just don't line up cleanly with the in-universe calendar. Anyone else notice these inconsistencies?",comments:[]},
+    {id:103,title:"Levi vs. Zeke in the forest — greatest action sequence ever?",replies:156,views:2100,hot:true,op:"AckermanBlood",body:"The forest confrontation between Levi and Zeke is peak AOT. The choreography, the stakes, the aftermath—nothing else in the manga comes close for pure tension and craft. The thunder spear detonation and what follows is genuinely shocking.",comments:[{user:"ZekeBeliever",text:"How Levi survived that explosion is beyond human logic but I accept it."}]},
+  ],
+  "Chainsaw Man":[
+    {id:201,title:"Pochita = God of Chainsaws: a complete theory breakdown",replies:312,views:4800,hot:true,op:"ChainsawPhD",body:"The chainsaw devil is said to have erased other concepts from existence by consuming them: nuclear weapons, dinosaurs... the list likely goes further. I believe Pochita's true form—and his true history—is something Fujimoto is slowly building to across both parts. The 'forgotten devil' concept is key.",comments:[{user:"DevilHunter01",text:"This tracks perfectly with the Part 2 foreshadowing around Nayuta."},{user:"MakimaObsessed",text:"Everything in this series loops back to control vs. freedom."}]},
+    {id:202,title:"Asa vs. Denji — who actually wins in a straight fight?",replies:203,views:3100,hot:true,op:"WarDevil",body:"Now that Asa has the War Devil fully awakened she could theoretically create a devastating weapon from anything she genuinely loves. And she clearly has feelings for Denji. If it comes to a direct confrontation, the emotional stakes make the power dynamic incredibly complicated.",comments:[]},
+  ],
+  "One Piece":[
+    {id:301,title:"The Void Century: everything confirmed so far (no speculation)",replies:445,views:6700,hot:true,op:"PonegylphReader",body:"With recent chapters slowly revealing the Ancient Kingdom and Joyboy's true history, let's compile only what Oda has CONFIRMED versus what's theory. The D clan, the Will of D, Imu, the ancient weapons—separating fact from fan theory is getting increasingly difficult. This thread is for confirmed facts only.",comments:[{user:"ImuTheory",text:"The distinction between confirmed and implied is very blurry at this stage of the story."},{user:"NamiMapmaker",text:"The Rio Poneglyph content is definitely the linchpin of everything."}]},
+    {id:302,title:"Gear 5 Luffy has broken One Piece's power scaling permanently",replies:288,views:3900,hot:false,op:"RubberGodEnjoyer",body:"After Wano and Luffy awakening Gear 5 + Nika form, the power scaling has gone completely surreal. He's functionally cartoon-immortal now. Does conventional injury and death still apply? Is this intentional tonal shift by Oda or a narrative problem?",comments:[]},
+  ],
+};
+
+const INITIAL_POSTS = [
+  {id:1,manga:MANGA_DB[0],user:{name:"TitanSlayer99",color:"#ff4757"},rating:5,review:"An absolute masterpiece. The way Isayama tied every single plot thread together in the finale is unmatched. I've never felt so emotionally destroyed by a manga. The themes of war, freedom, and the cycle of hatred are handled with incredible depth.",likes:142,liked:false,comments:[{user:"MikasaFan",text:"The final chapter destroyed me 😭"},{user:"ErenYeager",text:"Freedom is everything"}],time:"2h ago",tags:["Masterpiece","Must Read"]},
+  {id:2,manga:MANGA_DB[6],user:{name:"ChainsawPhD",color:"#ffa502"},rating:5,review:"Fujimoto is on another level. Chainsaw Man reads like a fever dream in the best possible way. The character work on Denji is genuinely touching underneath all the chaos. Part 2 has been divisive but I love where it's going.",likes:98,liked:false,comments:[{user:"DevilHunter01",text:"Makima was the best villain in manga"},{user:"PowerFan",text:"POWER IS EVERYTHING 🩸"}],time:"5h ago",tags:["Innovative","Dark"]},
+  {id:3,manga:MANGA_DB[2],user:{name:"PonegylphReader",color:"#2ed573"},rating:5,review:"26 years and One Piece is still the GOAT. The Wano arc was stunning — visually, emotionally, in terms of lore drops. Oda is a genius who has been building toward this ending for decades. Nothing else comes close to this level of world-building.",likes:231,liked:false,comments:[{user:"NamiMapmaker",text:"Wano was peak fiction"},{user:"ZoroIsLost",text:"Still need more Mihawk content"}],time:"1d ago",tags:["GOAT","World-building"]},
+  {id:4,manga:MANGA_DB[5],user:{name:"VikingBoi",color:"#a29bfe"},rating:5,review:"Vinland Saga is criminally underrated. Thorfinn's character arc from revenge-driven warrior to pacifist is one of the most compelling in all of fiction. The art is gorgeous, the history is fascinating, and the philosophy hits deep.",likes:76,liked:false,comments:[{user:"AskeladdenFan",text:"Askeladd is the greatest manga character ever written"},{user:"FarmArcLover",text:"Farm arc was so peaceful and necessary"}],time:"2d ago",tags:["Underrated","Character Dev"]},
+];
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function colorForName(name){return COLORS[(name||"").charCodeAt(0)%COLORS.length]}
+
+function Avatar({name,color,size=36}){
+  const bg=color||colorForName(name);
+  const initials=(name||"?").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  return <div style={{width:size,height:size,borderRadius:"50%",background:bg+"22",border:`2px solid ${bg}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:size*0.34,fontWeight:700,color:bg,flexShrink:0}}>{initials}</div>;
+}
+
+function Stars({val,size=14,interactive,onChange}){
+  const [hov,setHov]=useState(0);
+  const show=interactive?(hov||val):val;
+  return <div style={{display:"flex",gap:2}}>
+    {[1,2,3,4,5].map(i=>(
+      <span key={i} style={{fontSize:size,color:i<=show?"#ffa502":"#404060",cursor:interactive?"pointer":"default",transition:"color 0.1s"}}
+        onMouseEnter={interactive?()=>setHov(i):undefined}
+        onMouseLeave={interactive?()=>setHov(0):undefined}
+        onClick={interactive?()=>onChange&&onChange(i):undefined}>★</span>
+    ))}
+  </div>;
+}
+
+function Toast({msg,onDone}){
+  useEffect(()=>{const t=setTimeout(onDone,2600);return()=>clearTimeout(t)},[]);
+  return <div className="toast">✅ {msg}</div>;
+}
+
+// ── ADD MANGA MODAL ──────────────────────────────────────────────────────────
+function AddMangaModal({onClose,onAdd}){
+  const [q,setQ]=useState("");
+  const [sugs,setSugs]=useState([]);
+  const [loading,setLoading]=useState(false);
+  const [sel,setSel]=useState(null);
+  const [rating,setRating]=useState(0);
+  const [review,setReview]=useState("");
+  const [step,setStep]=useState(1);
+  const timer=useRef(null);
+
+  const fetchSugs=useCallback(async(query)=>{
+    if(!query||query.length<2){setSugs([]);return}
+    setLoading(true);
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          model:"claude-sonnet-4-20250514",
+          max_tokens:900,
+          messages:[{role:"user",content:`You are a manga recognition assistant. The user typed: "${query}". Return ONLY a valid JSON array of up to 4 manga matches. Each item must have exactly these keys: title (string), author (string), genre (string), year (number), status ("Ongoing" or "Completed"), desc (string, 1 sentence), emoji (string, 1 emoji), tags (array of 2-3 short strings). Return ONLY the raw JSON array with no markdown, no explanation, no extra text.`}]
+        })
+      });
+      const d=await r.json();
+      const txt=(d.content||[]).map(c=>c.text||"").join("").replace(/```json|```/g,"").trim();
+      setSugs(JSON.parse(txt));
+    }catch{
+      setSugs(MANGA_DB.filter(m=>m.title.toLowerCase().includes(query.toLowerCase())).slice(0,4));
+    }
+    setLoading(false);
+  },[]);
+
+  useEffect(()=>{
+    clearTimeout(timer.current);
+    timer.current=setTimeout(()=>fetchSugs(q),400);
+  },[q]);
+
+  const pick=(m)=>{setSel(m);setSugs([]);setQ(m.title);setStep(2)};
+
+  const submit=()=>{
+    if(!sel||!rating||!review.trim())return;
+    onAdd({id:Date.now(),manga:{...sel,id:Date.now()},user:{name:"You",color:"#ff4757"},rating,review,likes:0,liked:false,comments:[],time:"Just now",tags:sel.tags||[]});
+    onClose();
+  };
+
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+      <div className="modal">
+        <div className="modal-header">
+          <span className="modal-title">{step===1?"🔍 Find a Manga":"✍️ Write Your Review"}</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          {step===1&&<>
+            <div className="ai-label">✨ AI-Powered Manga Recognition</div>
+            <div className="form-group">
+              <label className="form-label">Manga Name</label>
+              <input className="form-input" placeholder="Type any manga name..." value={q} onChange={e=>setQ(e.target.value)} autoFocus/>
+            </div>
+            {loading&&<div className="loading-dots"><div className="dot"/><div className="dot"/><div className="dot"/></div>}
+            {sugs.length>0&&<div className="suggestions">
+              {sugs.map((s,i)=>(
+                <div key={i} className="suggestion-item" onClick={()=>pick(s)}>
+                  <span style={{fontSize:"1.6rem"}}>{s.emoji||"📖"}</span>
+                  <div>
+                    <div style={{fontWeight:700,fontSize:"0.88rem"}}>{s.title}</div>
+                    <div style={{fontSize:"0.7rem",color:"var(--text3)"}}>{s.author} · {s.genre} · {s.year} · <span style={{color:s.status==="Completed"?"#2ed573":"#ffa502"}}>{s.status}</span></div>
+                  </div>
+                </div>
+              ))}
+            </div>}
+            {!loading&&q.length>1&&sugs.length===0&&<p style={{color:"var(--text3)",fontSize:"0.83rem",marginTop:"8px"}}>Keep typing or try a different spelling...</p>}
+          </>}
+
+          {step===2&&sel&&<>
+            <div style={{display:"flex",gap:"1rem",padding:"1rem",background:"var(--bg3)",borderRadius:"var(--rad)",marginBottom:"1.2rem",alignItems:"center"}}>
+              <span style={{fontSize:"3rem"}}>{sel.emoji||"📖"}</span>
+              <div>
+                <div style={{fontFamily:"var(--font-title)",fontSize:"1.4rem",letterSpacing:"1px"}}>{sel.title}</div>
+                <div style={{fontSize:"0.78rem",color:"var(--text3)",marginBottom:"4px"}}>{sel.author} · {sel.year} · <span style={{color:sel.status==="Completed"?"#2ed573":"#ffa502"}}>{sel.status}</span></div>
+                <div style={{fontSize:"0.82rem",color:"var(--text2)",lineHeight:1.5}}>{sel.desc}</div>
+              </div>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Your Rating</label>
+              <Stars val={rating} size={26} interactive onChange={setRating}/>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Your Review</label>
+              <textarea className="review-textarea" placeholder="Share your thoughts on this manga..." value={review} onChange={e=>setReview(e.target.value)} rows={4}/>
+            </div>
+            <div style={{display:"flex",gap:"8px",marginTop:"4px"}}>
+              <button style={{background:"var(--bg4)",color:"var(--text2)",padding:"8px 16px",borderRadius:"var(--rad-sm)",fontSize:"0.85rem",border:"1px solid var(--border)"}} onClick={()=>setStep(1)}>← Back</button>
+              <button className="btn-submit" onClick={submit} disabled={!rating||!review.trim()}>Post to Feed 🚀</button>
+            </div>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── MANGA DETAIL MODAL ───────────────────────────────────────────────────────
+function MangaDetailModal({post,onClose,onUpdate}){
+  const [p,setP]=useState(post);
+  const [tab,setTab]=useState("reviews");
+  const [nr,setNr]=useState(0);
+  const [ntxt,setNtxt]=useState("");
+  const [nc,setNc]=useState("");
+
+  const submitReview=()=>{
+    if(!nr||!ntxt.trim())return;
+    const reviews=[...(p.reviews||[]),{user:"You",rating:nr,text:ntxt,date:"Just now"}];
+    const avgR=Math.round((reviews.reduce((a,r)=>a+r.rating,p.rating)/(reviews.length+1))*10)/10;
+    const upd={...p,reviews,rating:avgR};
+    setP(upd);onUpdate(upd);setNr(0);setNtxt("");
+  };
+
+  const addComment=()=>{
+    if(!nc.trim())return;
+    const upd={...p,comments:[...p.comments,{user:"You",text:nc}]};
+    setP(upd);onUpdate(upd);setNc("");
+  };
+
+  const {manga}=p;
+
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+      <div className="modal">
+        <div className="modal-header">
+          <span className="modal-title" style={{fontSize:"1.3rem"}}>{manga.title}</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          {/* Hero */}
+          <div style={{display:"flex",gap:"1.2rem",marginBottom:"1.2rem"}}>
+            <div className="detail-cover">
+              {manga.cover?<img src={manga.cover} alt={manga.title} onError={e=>e.target.style.display="none"}/>:<span style={{fontSize:"3rem"}}>{manga.emoji||"📖"}</span>}
+            </div>
+            <div style={{flex:1}}>
+              <div style={{fontSize:"0.68rem",color:"var(--accent2)",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"1px",marginBottom:"3px"}}>{manga.genre}</div>
+              <div style={{fontFamily:"var(--font-title)",fontSize:"1.7rem",letterSpacing:"1px",lineHeight:1.1,marginBottom:"4px"}}>{manga.title}</div>
+              <div style={{fontSize:"0.8rem",color:"var(--text3)",marginBottom:"10px"}}>by {manga.author||"Unknown"} · {manga.year||"—"} · <span style={{color:manga.status==="Completed"?"#2ed573":"#ffa502"}}>{manga.status}</span></div>
+              <div style={{display:"flex",alignItems:"baseline",gap:"8px",marginBottom:"10px"}}>
+                <span style={{fontFamily:"var(--font-mono)",fontSize:"2.2rem",fontWeight:700,color:"#ffa502"}}>{p.rating}</span>
+                <div>
+                  <Stars val={p.rating} size={16}/>
+                  <div style={{fontSize:"0.72rem",color:"var(--text3)"}}>{(p.reviews||[]).length+1} ratings</div>
+                </div>
+              </div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:"5px"}}>
+                {(manga.tags||[]).map((t,i)=><span key={i} className="genre-tag" style={{fontSize:"0.7rem"}}>{t}</span>)}
+              </div>
+            </div>
+          </div>
+
+          <div style={{fontSize:"0.88rem",color:"var(--text2)",lineHeight:1.6,marginBottom:"1.2rem",background:"var(--bg3)",padding:"12px",borderRadius:"var(--rad-sm)"}}>{manga.desc||"No description available."}</div>
+
+          <div className="tabs">
+            {[["reviews","Reviews"],["comments","Comments"],["info","Details"]].map(([v,l])=>(
+              <button key={v} className={`tab${tab===v?" active":""}`} onClick={()=>setTab(v)}>{l}</button>
+            ))}
+          </div>
+
+          {tab==="reviews"&&<>
+            <div className="review-form">
+              <div style={{fontSize:"0.82rem",fontWeight:700,marginBottom:"10px",color:"var(--text2)"}}>Add Your Review</div>
+              <Stars val={nr} size={24} interactive onChange={setNr}/>
+              <textarea className="review-textarea" placeholder="Write your review..." value={ntxt} onChange={e=>setNtxt(e.target.value)}/>
+              <button className="btn-submit" onClick={submitReview} disabled={!nr||!ntxt.trim()}>Submit Review</button>
+            </div>
+            <div style={{background:"var(--bg3)",borderRadius:"var(--rad)",overflow:"hidden"}}>
+              <div style={{padding:"10px 14px",borderBottom:"1px solid var(--border)",fontSize:"0.7rem",color:"var(--text3)",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"1px"}}>Community Reviews ({(p.reviews||[]).length+1})</div>
+              <div className="review-item">
+                <div style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"6px"}}><Avatar name={p.user.name} color={p.user.color} size={28}/><span style={{fontSize:"0.85rem",fontWeight:700}}>{p.user.name}</span><Stars val={p.rating} size={12}/><span style={{marginLeft:"auto",fontSize:"0.7rem",color:"var(--text3)"}}>{p.time}</span></div>
+                <div style={{fontSize:"0.85rem",color:"var(--text2)",lineHeight:1.5}}>{p.review}</div>
+              </div>
+              {(p.reviews||[]).map((r,i)=>(
+                <div key={i} className="review-item">
+                  <div style={{display:"flex",alignItems:"center",gap:"8px",marginBottom:"6px"}}><Avatar name={r.user} size={28}/><span style={{fontSize:"0.85rem",fontWeight:700}}>{r.user}</span><Stars val={r.rating} size={12}/><span style={{marginLeft:"auto",fontSize:"0.7rem",color:"var(--text3)"}}>{r.date}</span></div>
+                  <div style={{fontSize:"0.85rem",color:"var(--text2)",lineHeight:1.5}}>{r.text}</div>
+                </div>
+              ))}
+            </div>
+          </>}
+
+          {tab==="comments"&&<>
+            {p.comments.map((c,i)=>(
+              <div key={i} className="comment-item">
+                <Avatar name={c.user} size={30}/>
+                <div className="comment-bubble"><div style={{fontSize:"0.75rem",fontWeight:700,color:"var(--accent4)",marginBottom:"2px"}}>{c.user}</div><div style={{fontSize:"0.85rem",color:"var(--text2)"}}>{c.text}</div></div>
+              </div>
+            ))}
+            {p.comments.length===0&&<div className="empty" style={{padding:"1.5rem"}}><div className="icon">💬</div><p>No comments yet. Be first!</p></div>}
+            <div className="comment-input-row">
+              <input className="comment-input" placeholder="Add a comment..." value={nc} onChange={e=>setNc(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addComment()}/>
+              <button className="comment-send" onClick={addComment}>Send</button>
+            </div>
+          </>}
+
+          {tab==="info"&&<>
+            <div style={{background:"var(--bg3)",borderRadius:"var(--rad)",padding:"1rem",overflow:"hidden"}}>
+              <table style={{width:"100%",fontSize:"0.88rem",borderCollapse:"collapse"}}>
+                {[["Title",manga.title],["Author",manga.author||"—"],["Genre",manga.genre||"—"],["Year",manga.year||"—"],["Status",manga.status||"—"],["Tags",(manga.tags||[]).join(", ")||"—"]].map(([k,v])=>(
+                  <tr key={k} style={{borderBottom:"1px solid var(--border)"}}>
+                    <td style={{color:"var(--text3)",padding:"10px 0",width:"38%",verticalAlign:"top"}}>{k}</td>
+                    <td style={{color:"var(--text)",padding:"10px 0",fontWeight:700}}>{v}</td>
+                  </tr>
+                ))}
+              </table>
+            </div>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── THREAD MODAL ─────────────────────────────────────────────────────────────
+function ThreadModal({thread,onClose}){
+  const [comments,setComments]=useState(thread.comments||[]);
+  const [txt,setTxt]=useState("");
+  const add=()=>{if(!txt.trim())return;setComments(p=>[...p,{user:"You",text:txt}]);setTxt("")};
+  return(
+    <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
+      <div className="modal">
+        <div className="modal-header">
+          <span className="modal-title" style={{fontFamily:"var(--font-body)",fontSize:"1rem",fontWeight:700,lineHeight:1.3}}>{thread.title}</span>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+          <div className="thread-post thread-op-post">
+            <div style={{display:"flex",alignItems:"center",gap:"10px",marginBottom:"10px"}}>
+              <Avatar name={thread.op} size={36}/>
+              <div><div style={{fontSize:"0.88rem",fontWeight:700}}>{thread.op}</div><div style={{fontSize:"0.7rem",color:"var(--text3)"}}>Original Post</div></div>
+              <span className="op-tag">OP</span>
+            </div>
+            <div style={{fontSize:"0.9rem",color:"var(--text2)",lineHeight:1.6}}>{thread.body}</div>
+          </div>
+          <div style={{fontSize:"0.7rem",color:"var(--text3)",margin:"1rem 0 0.5rem",fontFamily:"var(--font-mono)",textTransform:"uppercase",letterSpacing:"1px"}}>Replies ({comments.length})</div>
+          {comments.map((c,i)=>(
+            <div key={i} className="thread-post">
+              <div style={{display:"flex",alignItems:"center",gap:"10px",marginBottom:"8px"}}><Avatar name={c.user} size={30}/><span style={{fontSize:"0.85rem",fontWeight:700}}>{c.user}</span></div>
+              <div style={{fontSize:"0.88rem",color:"var(--text2)",lineHeight:1.5}}>{c.text}</div>
+            </div>
+          ))}
+          {comments.length===0&&<div className="empty" style={{padding:"1.5rem"}}><div className="icon">🗣️</div><p>No replies yet. Start the discussion!</p></div>}
+          <div className="comment-input-row" style={{marginTop:"1rem"}}>
+            <input className="comment-input" placeholder="Join the discussion..." value={txt} onChange={e=>setTxt(e.target.value)} onKeyDown={e=>e.key==="Enter"&&add()}/>
+            <button className="comment-send" onClick={add}>Reply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── FEED PAGE ────────────────────────────────────────────────────────────────
+function FeedPage({posts,setPosts,onShowAdd}){
+  const [detail,setDetail]=useState(null);
+  const [genreFilter,setGenreFilter]=useState("all");
+
+  const filtered=genreFilter==="all"?posts:posts.filter(p=>(p.manga.tags||[]).some(t=>t.toLowerCase()===genreFilter.toLowerCase())||p.manga.genre.toLowerCase().includes(genreFilter.toLowerCase()));
+
+  const toggleLike=id=>setPosts(prev=>prev.map(p=>p.id===id?{...p,likes:p.liked?p.likes-1:p.likes+1,liked:!p.liked}:p));
+  const updatePost=upd=>setPosts(prev=>prev.map(p=>p.id===upd.id?upd:p));
+
+  return<>
+    <div className="add-banner">
+      <Avatar name="You" color="#ff4757" size={38}/>
+      <div className="add-banner-input" onClick={onShowAdd}>What manga are you reading? Add a review...</div>
+      <button className="btn-primary" onClick={onShowAdd}>+ Add Manga</button>
+    </div>
+
+    <div className="genre-tags" style={{marginBottom:"1.2rem"}}>
+      {["all","Action","Fantasy","Dark","Historical","Adventure","Supernatural","Drama"].map(g=>(
+        <span key={g} className={`genre-tag${genreFilter===g?" active":""}`} onClick={()=>setGenreFilter(g)}>{g==="all"?"✦ All":g}</span>
+      ))}
+    </div>
+
+    {filtered.length===0&&<div className="empty"><div className="icon">📭</div><p>No posts found for this filter.<br/>Be the first to add a manga in this genre!</p></div>}
+
+    {filtered.map(post=>(
+      <div key={post.id} className="feed-card">
+        <div className="card-header">
+          <Avatar name={post.user.name} color={post.user.color} size={36}/>
+          <div>
+            <div style={{fontSize:"0.85rem",fontWeight:700}}>{post.user.name}</div>
+            <div style={{fontSize:"0.7rem",color:"var(--text3)"}}>{post.time}</div>
+          </div>
+          <div style={{marginLeft:"auto",display:"flex",gap:"5px"}}>
+            {(post.tags||[]).slice(0,2).map((t,i)=>(
+              <span key={i} className="card-badge" style={{background:"rgba(255,165,2,0.1)",color:"var(--accent2)",border:"1px solid rgba(255,165,2,0.2)",fontSize:"0.68rem"}}>{t}</span>
+            ))}
+          </div>
+        </div>
+        <div className="card-body" onClick={()=>setDetail(post)}>
+          <div className="card-cover">
+            {post.manga.cover?<img src={post.manga.cover} alt={post.manga.title} onError={e=>e.target.style.display="none"}/>:<span style={{fontSize:"2.5rem"}}>{post.manga.emoji||"📖"}</span>}
+          </div>
+          <div className="card-info">
+            <div className="card-genre">{post.manga.genre}</div>
+            <div className="card-title">{post.manga.title}</div>
+            <div style={{display:"flex",alignItems:"center",gap:"6px",margin:"6px 0 8px"}}>
+              <Stars val={post.rating} size={13}/>
+              <span style={{fontSize:"0.78rem",fontWeight:700,color:"var(--text2)"}}>{post.rating}/5</span>
+              <span style={{fontSize:"0.7rem",color:"var(--text3)"}}>({(post.reviews||[]).length+1} reviews)</span>
+            </div>
+            <div className="card-review">{post.review}</div>
+          </div>
+        </div>
+        <div className="card-actions">
+          <button className={`card-action${post.liked?" liked":""}`} onClick={()=>toggleLike(post.id)}>{post.liked?"❤️":"🤍"} {post.likes}</button>
+          <button className="card-action" onClick={()=>setDetail(post)}>💬 {post.comments.length}</button>
+          <button className="card-action" onClick={()=>setDetail(post)}>⭐ Review</button>
+          <button className="card-action">🔗 Share</button>
+        </div>
+      </div>
+    ))}
+
+    {detail&&<MangaDetailModal post={detail} onClose={()=>setDetail(null)} onUpdate={updatePost}/>}
+  </>;
+}
+
+// ── FORUM PAGE ───────────────────────────────────────────────────────────────
+function ForumPage(){
+  const [thread,setThread]=useState(null);
+  const [search,setSearch]=useState("");
+  const mangas=Object.keys(FORUM_DATA).filter(m=>!search||m.toLowerCase().includes(search.toLowerCase()));
+  return<>
+    <div className="forum-banner">
+      <h2 style={{fontFamily:"var(--font-title)",fontSize:"1.8rem",letterSpacing:"1px",marginBottom:"6px"}}>🗣️ Fandom Discussions</h2>
+      <p style={{fontSize:"0.85rem",color:"var(--text2)"}}>Developer-curated threads on story theories, characters, arcs & lore. Jump in!</p>
+    </div>
+    <input className="form-input" placeholder="🔍 Filter discussions by manga..." value={search} onChange={e=>setSearch(e.target.value)} style={{marginBottom:"1.5rem"}}/>
+    {mangas.map(manga=>(
+      <div key={manga} style={{marginBottom:"2rem"}}>
+        <div className="forum-section-title">
+          <span>{MANGA_DB.find(m=>m.title===manga)?.emoji||"📖"}</span>
+          <span style={{fontFamily:"var(--font-title)",fontSize:"1.2rem",letterSpacing:"1px"}}>{manga}</span>
+        </div>
+        {FORUM_DATA[manga].map(t=>(
+          <div key={t.id} className="forum-thread" onClick={()=>setThread(t)}>
+            <div className="thread-title">{t.title} {t.hot&&<span className="hot-badge">🔥 Hot</span>}</div>
+            <div className="thread-meta">
+              <span>by {t.op}</span>
+              <span>·</span>
+              <span>💬 {t.replies} replies</span>
+              <span>·</span>
+              <span>👁️ {t.views.toLocaleString()} views</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    ))}
+    {thread&&<ThreadModal thread={thread} onClose={()=>setThread(null)}/>}
+  </>;
+}
+
+// ── PROFILE PAGE ─────────────────────────────────────────────────────────────
+function ProfilePage({posts}){
+  const mine=posts.filter(p=>p.user.name==="You");
+  return<>
+    <div className="profile-hero">
+      <div className="profile-avatar-big">YO</div>
+      <div style={{fontFamily:"var(--font-title)",fontSize:"1.5rem",letterSpacing:"1px",marginBottom:"4px"}}>Your Profile</div>
+      <div style={{fontSize:"0.82rem",color:"var(--text3)"}}>Manga enthusiast · Joined April 2026</div>
+      <div className="profile-stats">
+        <div className="profile-stat"><div className="num">{mine.length}</div><div className="lbl">Posts</div></div>
+        <div className="profile-stat"><div className="num">0</div><div className="lbl">Followers</div></div>
+        <div className="profile-stat"><div className="num">0</div><div className="lbl">Following</div></div>
+      </div>
+    </div>
+    <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad)",overflow:"hidden"}}>
+      <div style={{padding:"1rem 1.2rem",borderBottom:"1px solid var(--border)"}}>
+        <div style={{fontFamily:"var(--font-title)",fontSize:"1.2rem",letterSpacing:"1px"}}>My Reviews</div>
+      </div>
+      {mine.length===0
+        ?<div className="empty"><div className="icon">📝</div><p>You haven't posted any reviews yet.<br/>Go add your first manga!</p></div>
+        :mine.map(p=>(
+          <div key={p.id} style={{padding:"1rem 1.2rem",borderBottom:"1px solid var(--border)",display:"flex",gap:"12px",alignItems:"flex-start"}}>
+            <span style={{fontSize:"2rem",flexShrink:0}}>{p.manga.emoji||"📖"}</span>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontFamily:"var(--font-title)",fontSize:"1.1rem",letterSpacing:"1px",marginBottom:"3px"}}>{p.manga.title}</div>
+              <Stars val={p.rating} size={12}/>
+              <div style={{fontSize:"0.8rem",color:"var(--text2)",marginTop:"5px",lineHeight:1.5,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{p.review}</div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </>;
+}
+
+// ── ROOT APP ─────────────────────────────────────────────────────────────────
+function App(){
+  const [page,setPage]=useState("feed");
+  const [posts,setPosts]=useState(INITIAL_POSTS);
+  const [showAdd,setShowAdd]=useState(false);
+  const [toast,setToast]=useState(null);
+  const prevLen=useRef(posts.length);
+
+  useEffect(()=>{
+    if(posts.length>prevLen.current){setToast("Manga post added! 🎉");prevLen.current=posts.length;}
+  },[posts.length]);
+
+  const topRated=[...posts].sort((a,b)=>b.rating-a.rating).slice(0,5);
+  const stats={posts:posts.length,reviews:posts.reduce((a,p)=>a+(p.reviews||[]).length+1,0),likes:posts.reduce((a,p)=>a+p.likes,0),comments:posts.reduce((a,p)=>a+p.comments.length,0)};
+
+  return<div>
+    {/* NAV */}
+    <nav>
+      <div className="nav-logo" onClick={()=>setPage("feed")}>MANGA WORLD</div>
+      <div className="nav-tabs">
+        {[["feed","🏠 Feed"],["forum","🗣️ Forum"],["profile","👤 Profile"]].map(([p,l])=>(
+          <button key={p} className={`nav-tab${page===p?" active":""}`} onClick={()=>setPage(p)}>{l}</button>
+        ))}
+      </div>
+      <div className="nav-search">
+        <span className="nav-search-icon">🔍</span>
+        <input placeholder="Search manga..."/>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:"8px"}}>
+        <button className="btn-primary" onClick={()=>{setShowAdd(true);setPage("feed")}}>+ Add</button>
+        <div className="user-avatar" onClick={()=>setPage("profile")}>YO</div>
+      </div>
+    </nav>
+
+    {/* LAYOUT */}
+    <div className="layout">
+      {/* LEFT SIDEBAR */}
+      <aside className="sidebar-left">
+        <div className="sidebar-card">
+          <div className="sidebar-title">Navigate</div>
+          <ul className="sidebar-menu">
+            {[["🏠","Feed","feed"],["🗣️","Forum","forum"],["🔥","Trending","feed"],["👤","Profile","profile"],["🔖","Bookmarks","profile"],["⚙️","Settings","profile"]].map(([ic,lb,pg])=>(
+              <li key={lb} className={page===pg&&lb!=="Trending"?"active":""} onClick={()=>setPage(pg)}><span>{ic}</span>{lb}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="sidebar-card">
+          <div className="sidebar-title">Browse Genres</div>
+          <div className="genre-tags">
+            {["Action","Fantasy","Horror","Romance","Sci-Fi","Sports","Isekai","Slice of Life"].map(g=>(
+              <span key={g} className="genre-tag">{g}</span>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      {/* MAIN */}
+      <main style={{minWidth:0}}>
+        {page==="feed"&&<FeedPage posts={posts} setPosts={setPosts} onShowAdd={()=>setShowAdd(true)}/>}
+        {page==="forum"&&<ForumPage/>}
+        {page==="profile"&&<ProfilePage posts={posts}/>}
+      </main>
+
+      {/* RIGHT SIDEBAR */}
+      <aside className="sidebar-right">
+        <div className="sidebar-card">
+          <div className="sidebar-title">Top Rated</div>
+          {topRated.map((p,i)=>(
+            <div key={p.id} className="trending-item">
+              <span className="trending-rank">#{i+1}</span>
+              <span style={{fontSize:"1.5rem"}}>{p.manga.emoji||"📖"}</span>
+              <div style={{flex:1,minWidth:0}}>
+                <div className="trending-name">{p.manga.title}</div>
+                <div className="trending-meta">⭐ {p.rating}/5</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="sidebar-card">
+          <div className="sidebar-title">Community Stats</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
+            {[["📚",stats.posts,"Posts"],["⭐",stats.reviews,"Reviews"],["❤️",stats.likes,"Likes"],["💬",stats.comments,"Comments"]].map(([ic,n,lb])=>(
+              <div key={lb} style={{background:"var(--bg3)",borderRadius:"var(--rad-sm)",padding:"10px",textAlign:"center"}}>
+                <div style={{fontSize:"1.1rem"}}>{ic}</div>
+                <div style={{fontFamily:"var(--font-mono)",fontWeight:700,fontSize:"0.95rem",color:"var(--text)"}}>{n}</div>
+                <div style={{fontSize:"0.68rem",color:"var(--text3)"}}>{lb}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="sidebar-card">
+          <div className="sidebar-title">Quick Actions</div>
+          <ul className="sidebar-menu">
+            <li onClick={()=>{setShowAdd(true);setPage("feed")}}><span>➕</span>Add a Manga</li>
+            <li onClick={()=>setPage("forum")}><span>🔥</span>Hot Discussions</li>
+            <li onClick={()=>setPage("forum")}><span>🆕</span>Latest Threads</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    {/* MODALS */}
+    {showAdd&&<AddMangaModal onClose={()=>setShowAdd(false)} onAdd={p=>setPosts(prev=>[p,...prev])}/>}
+    {toast&&<Toast msg={toast} onDone={()=>setToast(null)}/>}
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
